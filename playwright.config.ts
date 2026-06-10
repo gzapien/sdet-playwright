@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import dotenv from "dotenv";
 
+dotenv.config({ path: ".env" });
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -12,7 +14,7 @@ import { defineConfig, devices } from "@playwright/test";
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  testDir: "./tests/UI_Test",
+  testDir: "./tests",
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -27,36 +29,41 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
+    baseURL: process.env.BASE_URL,
+    extraHTTPHeaders: {
+      Accept: "application/json",
+    },
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-
-    expect: { timeout: 5000 },
-    retries: 0,
-    reporter: [["list"]],
-    baseURL: "https://www.saucedemo.com",
-    headless: false,
-    launchOptions: {
-      slowMo: 1000,
-    },
-    //viewport: { width: 1280, height: 720 },
-    timeout: 30000,
+    // trace: 'on-first-retry', --Default values
     actionTimeout: 10000,
     ignoreHTTPSErrors: true,
     screenshot: "on",
     trace: "retain-on-failure", // keeps trace for failed tests
-    //trace: 'on-first-retry', -- this is the default
     video: "retain-on-failure",
     testIdAttribute: "data-test",
   },
 
   /* Configure projects for major browsers */
   projects: [
+    //API Testing
+    /*{
+      name: 'api-tests,,
+      testDir: '',
+      use: {
+        baseURL: process.env.BASE_URL,
+        extraHTTPHeaders: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+      }
+    },*/
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
-
-    /*{
+    /*
+    {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
@@ -64,7 +71,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-    },*/
+    },
 
     /* Test against mobile viewports. */
     // {
@@ -84,7 +91,7 @@ export default defineConfig({
     // {
     //   name: 'Google Chrome',
     //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    // },*/
   ],
 
   /* Run your local dev server before starting the tests */
